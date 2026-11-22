@@ -1,0 +1,86 @@
+name: Update mne functions
+# Regenerate the configuration when a new stable mne version is released and
+# open a pull request with the changes.
+on:
+  schedule:
+    # On the first day of every month
+    - cron: '0 5 1 * *'
+  workflow_dispatch:
+    inputs:
+      mne_version:
+        description: Stable mne release to scrape (default is the latest, if newer)
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      # The generator is part of mne-nodes.
+      - uses: actions/checkout@v7
+        with:
+          repository: marsipu/mne-nodes
+          path: mne-nodes
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Check for a new mne release
+        id: release
+        run: |
+          python -m pip install packaging
+          version="${{ inputs.mne_version }}"
+          if [ -z "$version" ]; then
+            current=$(cat src/mne_nodes_mne_functions/mne_version.txt 2> /dev/null || echo 0)
+            version=$(python mne-nodes/development/latest_mne_release.py "$current")
+          fi
+          branch="update-mne-$version"
+          if [ -n "$version" ] && git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            echo "A pull request branch for mne $version exists already."
+            version=""
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Generate the configuration
+        if: steps.release.outputs.version
+        uses: ./mne-nodes/.github/actions/generate-mne-configs
+        with:
+          mne-version: ${{ steps.release.outputs.version }}
+          mne-nodes-dir: mne-nodes
+          functions-out: src/mne_nodes_mne_functions
+          io-registry: ${{ runner.temp }}/mne_io.json
+      - name: Compare with the current configuration
+        id: compare
+        if: steps.release.outputs.version
+        run: |
+          # Only the configuration counts, not the mne version or the reports.
+          python - << 'EOF' >> "$GITHUB_OUTPUT"
+          import json
+          import subprocess
+          path = "src/mne_nodes_mne_functions/mne_functions_config.json"
+          old = json.loads(subprocess.check_output(["git", "show", f"HEAD:{path}"]))
+          with open(path, encoding="utf-8") as file:
+              new = json.load(file)
+          print(f"changed={str(old != new).lower()}")
+          EOF
+      - name: Open a pull request
+        if: steps.compare.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          git add src/mne_nodes_mne_functions
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "update-mne-$VERSION"
+          git commit -m "Update the configuration to mne $VERSION"
+          git push origin "update-mne-$VERSION"
+          gh pr create --base main --title "Update the configuration to mne $VERSION" \
+            --body "The configuration was regenerated from mne $VERSION by the \
+          update workflow."

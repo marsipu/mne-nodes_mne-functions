@@ -1,65 +1,65 @@
 {
  "sequence of str": [
-  "exclude",
-  "selection",
   "ch_names",
   "ch_type",
-  "include"
+  "exclude",
+  "include",
+  "selection"
  ],
  "scalar": [
-  "width",
   "tmin",
   "tstart",
+  "tstep",
   "tstop",
-  "tstep"
+  "width"
  ],
  "iterable": [
-  "stc",
-  "selection",
   "ch_names",
-  "cv"
+  "cv",
+  "selection",
+  "stc"
  ],
  "float in [0": [
-  "smooth",
+  "alpha",
   "l1_ratio",
   "opacity",
-  "alpha"
+  "smooth"
  ],
  "list of Label": [
+  "annot",
   "idx",
-  "labels",
   "label",
-  "annot"
+  "labels"
  ],
  "list of Evoked": [
-  "evoked",
   "all_evoked",
   "all_inst",
+  "evoked",
   "evokeds"
  ],
  "1]": [
+  "alpha",
   "l1_ratio",
-  "opacity",
-  "alpha"
+  "opacity"
  ],
  "mne.io.Raw": [
-  "raw_event",
+  "inst",
   "raw",
-  "inst"
+  "raw_event"
  ],
  "float between ``0`` and ``1": [
+  "n_eeg",
   "n_grad",
-  "n_mag",
-  "n_eeg"
+  "n_mag"
  ],
  "mne.Evoked": [
-  "inst",
   "ecg_evoked",
-  "eog_evoked"
+  "eog_evoked",
+  "inst"
  ],
  "list of ndarray": [
-  "pos",
   "labels",
+  "pos",
   "vertices_to"
  ],
  "matplotlib.colors.Colormap": [
@@ -75,16 +75,16 @@
   "inst"
  ],
  "instance of ~numpy.random.RandomState": [
-  "seed",
-  "random_state"
+  "random_state",
+  "seed"
  ],
  ")": [
-  "conductivity",
-  "buffer"
+  "buffer",
+  "conductivity"
  ],
  "list of SpatialImage": [
-  "flash5",
-  "flash30"
+  "flash30",
+  "flash5"
  ],
  "np.inf": [
   "dgap_freq",
@@ -99,40 +99,40 @@
   "times"
  ],
  "(colormap": [
-  "mask_cmap",
-  "cmap"
+  "cmap",
+  "mask_cmap"
  ],
  "bool)": [
-  "mask_cmap",
-  "cmap"
+  "cmap",
+  "mask_cmap"
  ],
  "matplotlib colormap": [
-  "mask_cmap",
-  "cmap"
+  "cmap",
+  "mask_cmap"
  ],
  "mne.Epochs": [
-  "inst",
-  "epochs"
+  "epochs",
+  "inst"
  ],
  "path-line": [
   "ecg_evoked",
   "eog_evoked"
  ],
  "instance of (Vol": [
-  "stc_true",
-  "stc_est"
+  "stc_est",
+  "stc_true"
  ],
  "Mixed)SourceEstimate": [
-  "stc_true",
-  "stc_est"
+  "stc_est",
+  "stc_true"
  ],
  "scipy.sparse.csr_array": [
-  "vol_morph_mat",
-  "morph_mat"
+  "morph_mat",
+  "vol_morph_mat"
  ],
  "list of AverageTFR": [
-  "tfr",
-  "all_tfr"
+  "all_tfr",
+  "tfr"
  ],
  "matplotlib-style color": [
   "color",
