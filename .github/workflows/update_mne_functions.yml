@@ -1,6 +1,6 @@
 name: Update mne functions
-# Regenerate the configuration when a new stable mne version is released and
-# open a pull request with the changes.
+# Regenerate the configuration and audit its nodes when a new stable mne version
+# is released, and open a pull request with the changes.
 on:
   schedule:
     # On the first day of every month
@@ -18,6 +18,7 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 300
     defaults:
       run:
         shell: bash
@@ -47,19 +48,30 @@ jobs:
             version=""
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Generate the configuration
+      # The 3D figures of mne need a display
+      - uses: pyvista/setup-headless-display-action@v4
         if: steps.release.outputs.version
-        uses: ./mne-nodes/.github/actions/generate-mne-configs
         with:
-          mne-version: ${{ steps.release.outputs.version }}
-          mne-nodes-dir: mne-nodes
-          functions-out: src/mne_nodes_mne_functions
-          io-registry: ${{ runner.temp }}/mne_io.json
+          qt: true
+      - uses: astral-sh/setup-uv@v7
+        if: steps.release.outputs.version
+        with:
+          version: "0.13.8"
+      - name: Install mne ${{ steps.release.outputs.version }}
+        if: steps.release.outputs.version
+        run: |
+          # Optional dependencies make all functions importable
+          uv pip install --system ./mne-nodes . tqdm \
+            "mne[full-pyside6]==${{ steps.release.outputs.version }}"
+      - name: Generate the configuration and audit its nodes
+        if: steps.release.outputs.version
+        # Only nodes that pass the audit are kept, see AUDIT.md
+        run: python tests/run_function_node_audit.py --tiny-bids mne-nodes/tests/tiny_bids
       - name: Compare with the current configuration
         id: compare
         if: steps.release.outputs.version
         run: |
-          # Only the configuration counts, not the mne version or the reports.
+          # Only the configuration counts, not the mne version or the report.
           python - << 'EOF' >> "$GITHUB_OUTPUT"
           import json
           import subprocess
@@ -75,12 +87,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.release.outputs.version }}
         run: |
-          git add src/mne_nodes_mne_functions
+          git add src/mne_nodes_mne_functions AUDIT.md
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "update-mne-$VERSION"
           git commit -m "Update the configuration to mne $VERSION"
           git push origin "update-mne-$VERSION"
           gh pr create --base main --title "Update the configuration to mne $VERSION" \
-            --body "The configuration was regenerated from mne $VERSION by the \
-          update workflow."
+            --body "The configuration was regenerated from mne $VERSION and its \
+          nodes audited by the update workflow, see AUDIT.md."

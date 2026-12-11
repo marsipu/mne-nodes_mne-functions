@@ -10,4 +10,5 @@ venv/
 .ipynb_checkpoints/
 
 # mne-nodes
-function_node_audit_report.md
+# Report of an audit of selected nodes
+tests/audit_selection.md
