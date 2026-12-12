@@ -10,6 +10,7 @@ dependencies = [
     "mne-nodes",
     "mne",
     "docutils",
+    "scikit-learn"
 ]
 dynamic = ["version"]
 readme = "README.md"
