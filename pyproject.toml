@@ -7,7 +7,7 @@ name = "mne-nodes_mne-functions"
 description = "This is a module scraping all functions and instantiatable classes from mne-python."
 requires-python = ">=3.11"
 dependencies = [
-    "mne-nodes",
+    "mne-nodes>=0.1.0",
     "mne",
     "docutils",
     "scikit-learn"
